@@ -6,6 +6,10 @@
 #define TITLE_LEN 64
 #define NAME_LEN 32
 #define BUILDING_LEN 32
+#define MIN_CREDITS   1
+#define MAX_CREDITS   6
+#define MIN_CAPACITY  10
+#define MAX_CAPACITY  350
 
 typedef struct {
     char first[NAME_LEN];
