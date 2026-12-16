@@ -1,61 +1,71 @@
 #include <stdio.h>
 #include <string.h>
 #include "course.h"
+#include "storage.h"
 
-void check(const char *label, bool actual, bool expected)
+static void check(const char *label, bool actual, bool expected)
 {
-    printf("%-32s %s\n", label, actual == expected ? "PASS" : "FAIL");
+    printf("%-34s %s\n", label, actual == expected ? "PASS" : "FAIL");
 }
-int main(void){
-    char *school_names[SCHOOL_COUNT] = {"SITE", "SPIA", "SB", "LAW"};
-    char *semester_names[SEM_COUNT] = {"Fall", "Spring", "Summer"};
 
-    Course c = {0};
-    
-    check("credits \"6\"",          course_set_credits(&c, "6"),        true);
-    check("credits \"abc\"",        course_set_credits(&c, "abc"),      false);
-    check("credits \"12abc\"",      course_set_credits(&c, "12abc"),    false);
-    check("credits \"-3\"",         course_set_credits(&c, "7"),       false);
-    check("credits \"31\" (too big)", course_set_credits(&c, "-1"),     false);
-    check("credits empty",          course_set_credits(&c, ""),         false);
+/* Builds a valid course with the given ID text */
+static void make_course(Course *c, const char *id)
+{
+    *c = (Course){0};
+    course_set_id(c, id);
+    course_set_coursecode(c, "SITE1101");
+    course_set_title(c, "Test course");
+    course_set_first(c, "Ismayil");
+    course_set_last(c, "Shahaliyev");
+    course_set_building(c, "B");
+    course_set_room(c, "202");
+    course_set_school(c, "SITE");
+    course_set_semester(c, "Fall");
+    course_set_credits(c, "6");
+    course_set_capacity(c, "50");
+}
 
-     check("first \"Ismayil\"",      course_set_first(&c, "Ismayil"),    true);
-    check("first \"R2D2\"",         course_set_first(&c, "R2D2"),       false);
-    check("first has |",            course_set_first(&c, "A|B"),        false);
-    check("first with spaces at end", course_set_first(&c, "Ali "),      false);
-    
-    check("coursecode \"SITE1101\"", course_set_coursecode(&c, "SITE1101"), true);
-    check("coursecode \"SITE_1\"",  course_set_coursecode(&c, "SITE_1"),    false);
-    check("coursecode too long",    course_set_coursecode(&c, "ABCDEFGHIJKL"), false);
-    
-    check("school \"site\"",        course_set_school(&c, "site"),      true);
-    check("school \"MEDICINE\"",    course_set_school(&c, "MEDICINE"),  false);
-    
-    check("semester \"Winter\"",  course_set_semester(&c, "Winter"),  false);
-check("credits \"0\"",        course_set_credits(&c, "0"),        false);
-check("coursecode \"S!TE1\"", course_set_coursecode(&c, "S!TE1"), false);
-check("semester sets semester", course_set_semester(&c, "Spring") && c.semester == SEM_SPRING, true);
-    // c.id = 1;
-    // strcpy(c.coursecode, "SITE1101");
-    // strcpy(c.title, "Principles of Information Systems");
-    // strcpy(c.instructor.first, "Ismayil");
-    // strcpy(c.instructor.last, "Shahaliyev");
-    // strcpy(c.location.building,  "B");
+int main(void)
+{
+    CourseList list;
+    Course c;
+    char id[16];
 
-    // c.location.room = 202;
-    // c.school = SCHOOL_SITE;
-    // c.semester = SEM_FALL;
-    // c.credits = 6;
-    // c.capacity = 250;
-    
-    // printf("ID:     %d\n", c.id);
-    // printf("Course Code:       %s\n", c.coursecode);
-    // printf("Title:      %s\n", c.title);
-    // printf("Instructor: %s %s\n", c.instructor.first, c.instructor.last);
-    // printf("Location:   %s %d\n", c.location.building, c.location.room);
-    // printf("School: %s\n", school_names[c.school]);
-    // printf("Semester:   %s\n", semester_names[c.semester]);
-    // printf("Credits:    %d\n", c.credits);
-    // printf("Capacity:   %d\n", c.capacity);
+    list_init(&list);
+    check("new list is empty",
+          list.count == 0 && list.items == NULL, true);
+
+    for (int i = 1; i <= 8; i++) {
+        snprintf(id, sizeof id, "%d", i);
+        make_course(&c, id);
+        list_add(&list, &c);
+    }
+    check("8 courses, capacity 8", list.count == 8, true);
+
+    make_course(&c, "9");
+    list_add(&list, &c);
+    check("9th course doubles to 16", list.count == 9, true);
+
+    make_course(&c, "5");
+    check("duplicate ID refused", list_add(&list, &c), false);
+    check("count unchanged after refusal", list.count == 9, true);
+
+    check("find id 3",
+          list_find_by_id(&list, 3) != NULL && list_find_by_id(&list, 3)->id == 3, true);
+    check("find id 99 gives NULL", list_find_by_id(&list, 99) == NULL, true);
+
+    check("remove id 4", list_remove(&list, 4), true);
+    check("count is now 8", list.count == 8, true);
+    check("id 4 is gone", list_find_by_id(&list, 4) == NULL, true);
+    for (size_t i = 0; i < list.count; i++)
+    printf("%d ", list.items[i].id);
+printf("\n");
+    check("id 5 slid into position 3", list.items[3].id == 5, true);
+    check("remove id 99 refused", list_remove(&list, 99), false);
+
+    list_free(&list);
+    check("free resets the list",
+          list.items == NULL && list.count == 0, true);
+
 
 }

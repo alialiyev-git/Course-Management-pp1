@@ -2,6 +2,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 const char *SCHOOL_NAMES[SCHOOL_COUNT] = {"SITE", "SPIA", "SB", "LAW"};
 const char *SEMESTER_NAMES[SEM_COUNT] = {"Fall", "Spring", "Summer"};

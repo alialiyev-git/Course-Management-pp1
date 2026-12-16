@@ -1,3 +1,4 @@
+#ifndef COURSE_H
 #include <stdbool.h>
 #define COURSE_H
 
@@ -53,3 +54,5 @@ bool course_set_school(Course *c, const char *text);
 bool course_set_semester(Course *c, const char *text);
 bool course_set_credits(Course *c, const char *text);
 bool course_set_capacity(Course *c, const char *text);
+
+#endif
